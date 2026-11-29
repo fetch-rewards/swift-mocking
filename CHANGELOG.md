@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org).
 
-## 🚀 [Version 0.4.2](https://github.com/fetch-rewards/swift-mocking/releases/tag/0.4.2) - November 19, 2026 ([Full Changelog](https://github.com/fetch-rewards/swift-mocking/compare/0.4.1...0.4.2))
+## 🚀 [Version 0.4.2](https://github.com/fetch-rewards/swift-mocking/releases/tag/0.4.2) - November 29, 2026 ([Full Changelog](https://github.com/fetch-rewards/swift-mocking/compare/0.4.1...0.4.2))
 
 ### 🐛 Bug Fixes
 
