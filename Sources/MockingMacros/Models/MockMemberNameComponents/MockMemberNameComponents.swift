@@ -322,10 +322,10 @@ extension MockMemberNameComponents {
             self.capitalizedDescription(of: type)
         case let .implicitlyUnwrappedOptionalType(type):
             self.capitalizedDescription(of: type)
-#if canImport(SwiftSyntax602)
+        #if canImport(SwiftSyntax602)
         case let .inlineArrayType(type):
             self.capitalizedDescription(of: type)
-#endif
+        #endif
         case let .memberType(type):
             self.capitalizedDescription(of: type)
         case let .metatypeType(type):
@@ -382,14 +382,14 @@ extension MockMemberNameComponents {
                 result += specifier.arguments.reduce("") { result, argument in
                     result + self.capitalizedDescription(of: argument.parameter)
                 }
-#if canImport(SwiftSyntax602)
+            #if canImport(SwiftSyntax602)
             case let .nonisolatedTypeSpecifier(specifier):
                 result += self.capitalizedDescription(of: specifier.nonisolatedKeyword)
 
                 if let argument = specifier.argument {
                     result += self.capitalizedDescription(of: argument.nonsendingKeyword)
                 }
-#endif
+            #endif
             }
         }
         let baseTypeDescription = self.capitalizedDescription(of: type.baseType)
@@ -539,7 +539,7 @@ extension MockMemberNameComponents {
         )
     }
 
-#if canImport(SwiftSyntax602)
+    #if canImport(SwiftSyntax602)
     /// Returns a capitalized description of the provided `type`.
     ///
     /// - Parameter type: The inline array type syntax to describe.
@@ -553,7 +553,7 @@ extension MockMemberNameComponents {
 
         return "InlineArrayOf" + countDescription + elementDescription
     }
-#endif
+    #endif
 
     /// Returns a capitalized description of the provided `type`.
     ///
