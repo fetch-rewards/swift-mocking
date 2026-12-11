@@ -25,7 +25,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/fetch-rewards/swift-locking.git",
-            "0.2.1"..<"0.3.0"
+            .upToNextMinor(from: "0.3.0")
         ),
         .package(
             url: "https://github.com/swiftlang/swift-syntax.git",
