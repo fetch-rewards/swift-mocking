@@ -10,6 +10,9 @@ on:
     branches:
       - '*'
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build, Test, & Report Coverage
@@ -22,7 +25,7 @@ jobs:
       - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest
+          xcode-version: latest-stable
 
       - name: Install Brewfile dependencies
         run: |
@@ -62,10 +65,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The lower bound of the supported range, then the newest release of
-        # each major version up to the upper bound. Keep in sync with the
-        # swift-syntax requirement in Package.swift.
-        swift-syntax: ["600.0.0", "601.0.1", "602.0.0", "603.0.2", "604.0.0"]
+        # The lower bound of the swift-syntax range in Package.swift, then the
+        # newest release of each major version inside it.
+        # `swift-syntax-matrix-check` fails if a major is missing.
+        # `build-and-test` already resolves the newest version in range, but
+        # keep that version's entry here too: once a newer patch ships,
+        # `build-and-test` moves to it and this entry still tests the older one.
+        swift-syntax: ["600.0.0", "600.0.1", "601.0.1", "602.0.0", "603.0.2", "604.0.0"]
 
     steps:
       - name: Checkout source code
@@ -74,7 +80,7 @@ jobs:
       - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest
+          xcode-version: latest-stable
 
       - name: Resolve swift-syntax ${{ matrix.swift-syntax }}
         run: |
@@ -86,3 +92,32 @@ jobs:
 
       - name: Run tests
         run: swift test
+
+  swift-syntax-matrix-check:
+    name: Check swift-syntax matrix covers Package.swift range
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Compare matrix to Package.swift
+        run: |
+          # Assumes the requirement is written as "X.Y.Z"..<"N.0.0" on the line
+          # after the swift-syntax URL.
+          range=$(grep -A1 'swiftlang/swift-syntax.git' Package.swift \
+            | sed -nE 's/.*"([0-9]+)\.[0-9]+\.[0-9]+"\.\.<"([0-9]+)\.0\.0".*/\1 \2/p')
+          if [ -z "$range" ]; then
+            echo "::error::Could not read the swift-syntax range from Package.swift"
+            exit 1
+          fi
+          read -r lower upper <<<"$range"
+          matrix=$(grep -E '^\s*swift-syntax: \[' .github/workflows/ci.yml)
+          missing=0
+          for major in $(seq "$lower" $((upper - 1))); do
+            if ! grep -qE "\"$major\.[0-9]+\.[0-9]+\"" <<<"$matrix"; then
+              echo "::error::swift-syntax $major is inside the Package.swift range but not in the compatibility matrix"
+              missing=1
+            fi
+          done
+          exit $missing
