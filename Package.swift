@@ -25,15 +25,15 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/fetch-rewards/swift-locking.git",
-            exact: "0.2.0"
+            .upToNextMinor(from: "0.3.0")
         ),
         .package(
             url: "https://github.com/swiftlang/swift-syntax.git",
-            exact: "600.0.0" // Must match SwiftSyntaxSugar's swift-syntax version
+            "600.0.0"..<"605.0.0" // Keep aligned with SwiftSyntaxSugar's swift-syntax version
         ),
         .package(
             url: "https://github.com/fetch-rewards/SwiftSyntaxSugar.git",
-            exact: "0.1.1" // Must match swift-locking's SwiftSyntaxSugar version
+            .upToNextMinor(from: "0.2.0") // Keep aligned with swift-locking's SwiftSyntaxSugar version
         ),
     ],
     targets: [

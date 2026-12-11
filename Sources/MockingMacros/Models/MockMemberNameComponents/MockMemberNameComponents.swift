@@ -322,6 +322,10 @@ extension MockMemberNameComponents {
             self.capitalizedDescription(of: type)
         case let .implicitlyUnwrappedOptionalType(type):
             self.capitalizedDescription(of: type)
+        #if canImport(SwiftSyntax602)
+        case let .inlineArrayType(type):
+            self.capitalizedDescription(of: type)
+        #endif
         case let .memberType(type):
             self.capitalizedDescription(of: type)
         case let .metatypeType(type):
@@ -378,6 +382,14 @@ extension MockMemberNameComponents {
                 result += specifier.arguments.reduce("") { result, argument in
                     result + self.capitalizedDescription(of: argument.parameter)
                 }
+            #if canImport(SwiftSyntax602)
+            case let .nonisolatedTypeSpecifier(specifier):
+                result += self.capitalizedDescription(of: specifier.nonisolatedKeyword)
+
+                if let argument = specifier.argument {
+                    result += self.capitalizedDescription(of: argument.nonsendingKeyword)
+                }
+            #endif
             }
         }
         let baseTypeDescription = self.capitalizedDescription(of: type.baseType)
@@ -474,7 +486,7 @@ extension MockMemberNameComponents {
         }
 
         return genericArgumentClause.arguments.reduce("") { result, argument in
-            result + self.capitalizedDescription(of: argument.argument)
+            result + self.capitalizedDescription(of: argument.typeArgument)
         }
     }
 
@@ -506,8 +518,8 @@ extension MockMemberNameComponents {
         guard
             case .identifier("Dictionary") = type.name.tokenKind,
             let genericArgumentClause = type.genericArgumentClause,
-            let key = genericArgumentClause.arguments.first?.argument,
-            let value = genericArgumentClause.arguments.last?.argument
+            let key = genericArgumentClause.arguments.first?.typeArgument,
+            let value = genericArgumentClause.arguments.last?.typeArgument
         else {
             let nameDescription = self.capitalizedDescription(of: type.name)
 
@@ -526,6 +538,22 @@ extension MockMemberNameComponents {
             of: DictionaryTypeSyntax(key: key, value: value)
         )
     }
+
+    #if canImport(SwiftSyntax602)
+    /// Returns a capitalized description of the provided `type`.
+    ///
+    /// - Parameter type: The inline array type syntax to describe.
+    ///
+    /// - Returns: A capitalized description of the provided `type`.
+    private static func capitalizedDescription(
+        of type: InlineArrayTypeSyntax
+    ) -> String {
+        let countDescription = self.capitalizedDescription(of: type.count.typeArgument)
+        let elementDescription = self.capitalizedDescription(of: type.element.typeArgument)
+
+        return "InlineArrayOf" + countDescription + elementDescription
+    }
+    #endif
 
     /// Returns a capitalized description of the provided `type`.
     ///
@@ -579,8 +607,8 @@ extension MockMemberNameComponents {
             let identifierBaseType = type.baseType.as(IdentifierTypeSyntax.self),
             identifierBaseType.name.tokenKind == .identifier("Swift"),
             type.name.tokenKind == .identifier("Dictionary"),
-            let key = genericArgumentClause.arguments.first?.argument,
-            let value = genericArgumentClause.arguments.last?.argument
+            let key = genericArgumentClause.arguments.first?.typeArgument,
+            let value = genericArgumentClause.arguments.last?.typeArgument
         else {
             return baseTypeDescription + nameDescription + "Of" + genericArgumentsDescription
         }
@@ -695,6 +723,23 @@ extension MockMemberNameComponents {
         return "Returning" + self.capitalizedDescription(of: returnClause.type)
     }
 
+    /// Returns a capitalized description of the provided `syntax`, which is
+    /// either a type or, starting with swift-syntax 601, a value generic
+    /// expression.
+    ///
+    /// - Parameter syntax: The type or expression syntax to describe.
+    ///
+    /// - Returns: A capitalized description of the provided `syntax`.
+    private static func capitalizedDescription(
+        ofTypeOrExpression syntax: some SyntaxProtocol
+    ) -> String {
+        if let type = Syntax(syntax).as(TypeSyntax.self) {
+            self.capitalizedDescription(of: type)
+        } else {
+            syntax.trimmedDescription.withFirstCharacterCapitalized()
+        }
+    }
+
     /// Returns a capitalized description of the provided `requirement`.
     ///
     /// - Parameter type: The same-type requirement syntax to describe.
@@ -703,8 +748,12 @@ extension MockMemberNameComponents {
     private static func capitalizedDescription(
         of requirement: SameTypeRequirementSyntax
     ) -> String {
-        let leftTypeDescription = self.capitalizedDescription(of: requirement.leftType)
-        let rightTypeDescription = self.capitalizedDescription(of: requirement.rightType)
+        let leftTypeDescription = self.capitalizedDescription(
+            ofTypeOrExpression: requirement.leftType
+        )
+        let rightTypeDescription = self.capitalizedDescription(
+            ofTypeOrExpression: requirement.rightType
+        )
 
         return leftTypeDescription + rightTypeDescription
     }
