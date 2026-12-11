@@ -203,7 +203,7 @@ extension MockedMethodMacro {
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             )
-#if canImport(SwiftSyntax602)
+        #if canImport(SwiftSyntax602)
         case let .inlineArrayType(type):
             let (_, didTypeEraseCount) = self.syntax(
                 type,
@@ -225,7 +225,7 @@ extension MockedMethodMacro {
                     typeConstrainedBy: genericWhereClause
                 )
             }
-#endif
+        #endif
         case let .memberType(type):
             result = self.type(
                 type,
