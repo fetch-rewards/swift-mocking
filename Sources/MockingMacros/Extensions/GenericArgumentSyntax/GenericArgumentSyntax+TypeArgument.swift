@@ -19,19 +19,20 @@ extension GenericArgumentSyntax {
     var typeArgument: TypeSyntax {
         get {
 #if canImport(SwiftSyntax601)
-            switch self.argument {
-            case let .expr(expression):
+            // The `expr` case is SPI in swift-syntax 601, so cast instead of
+            // switching over `argument`.
+            if let type = Syntax(self.argument).as(TypeSyntax.self) {
+                type
+            } else {
                 TypeSyntax(
                     IdentifierTypeSyntax(
                         name: .identifier(
-                            expression.trimmedDescription,
-                            leadingTrivia: expression.leadingTrivia,
-                            trailingTrivia: expression.trailingTrivia
+                            self.argument.trimmedDescription,
+                            leadingTrivia: self.argument.leadingTrivia,
+                            trailingTrivia: self.argument.trailingTrivia
                         )
                     )
                 )
-            case let .type(type):
-                type
             }
 #else
             self.argument
@@ -40,7 +41,7 @@ extension GenericArgumentSyntax {
         set {
 #if canImport(SwiftSyntax601)
             if
-                case .expr = self.argument,
+                !Syntax(self.argument).is(TypeSyntax.self),
                 newValue.description == self.typeArgument.description
             {
                 return
