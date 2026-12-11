@@ -203,6 +203,29 @@ extension MockedMethodMacro {
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             )
+#if canImport(SwiftSyntax602)
+        case let .inlineArrayType(type):
+            let (_, didTypeEraseCount) = self.syntax(
+                type,
+                typeErasedAt: \.count.typeArgument,
+                ifTypeIsContainedIn: genericParameters,
+                typeConstrainedBy: genericWhereClause
+            )
+
+            if didTypeEraseCount {
+                result = (
+                    newType: TypeSyntax(describing: typeErasedType),
+                    didTypeErase: true
+                )
+            } else {
+                result = self.syntax(
+                    type,
+                    typeErasedAt: \.element.typeArgument,
+                    ifTypeIsContainedIn: genericParameters,
+                    typeConstrainedBy: genericWhereClause
+                )
+            }
+#endif
         case let .memberType(type):
             result = self.type(
                 type,
@@ -508,7 +531,7 @@ extension MockedMethodMacro {
             let (newGenericArgumentClause, didTypeErase) = self.syntax(
                 genericArgumentClause,
                 withElementsInCollectionAt: \.arguments,
-                typeErasedAt: \.argument,
+                typeErasedAt: \.typeArgument,
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             )
@@ -522,7 +545,7 @@ extension MockedMethodMacro {
             let (newGenericArgumentClause, didTypeErase) = self.syntax(
                 genericArgumentClause,
                 withElementsInCollectionAt: \.arguments,
-                typeErasedAt: \.argument,
+                typeErasedAt: \.typeArgument,
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             ) { index in
@@ -539,7 +562,7 @@ extension MockedMethodMacro {
             let (newGenericArgumentClause, didTypeErase) = self.syntax(
                 genericArgumentClause,
                 withElementsInCollectionAt: \.arguments,
-                typeErasedAt: \.argument,
+                typeErasedAt: \.typeArgument,
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             )
@@ -554,7 +577,7 @@ extension MockedMethodMacro {
             let (newGenericArgumentClause, didTypeErase) = self.syntax(
                 genericArgumentClause,
                 withElementsInCollectionAt: \.arguments,
-                typeErasedAt: \.argument,
+                typeErasedAt: \.typeArgument,
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             ) { index in
@@ -567,7 +590,7 @@ extension MockedMethodMacro {
             let (_, didTypeErase) = self.syntax(
                 genericArgumentClause,
                 withElementsInCollectionAt: \.arguments,
-                typeErasedAt: \.argument,
+                typeErasedAt: \.typeArgument,
                 ifTypeIsContainedIn: genericParameters,
                 typeConstrainedBy: genericWhereClause
             )
