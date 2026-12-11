@@ -33,7 +33,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/fetch-rewards/SwiftSyntaxSugar.git",
-            .upToNextMinor(from: "0.2.0")
+            .upToNextMinor(from: "0.2.0") // Keep aligned with swift-locking's SwiftSyntaxSugar version
         ),
     ],
     targets: [
