@@ -54,3 +54,35 @@ jobs:
           slug: fetch-rewards/swift-mocking
           verbose: true
           fail_ci_if_error: true
+
+  swift-syntax-compatibility:
+    name: Test with swift-syntax ${{ matrix.swift-syntax }}
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lower bound of the supported range, then the newest release of
+        # each major version up to the upper bound. Keep in sync with the
+        # swift-syntax requirement in Package.swift.
+        swift-syntax: ["600.0.0", "601.0.1", "602.0.0", "603.0.2", "604.0.0"]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest
+
+      - name: Resolve swift-syntax ${{ matrix.swift-syntax }}
+        run: |
+          swift package resolve
+          swift package resolve swift-syntax --version ${{ matrix.swift-syntax }}
+
+      - name: Build the package
+        run: swift build --build-tests
+
+      - name: Run tests
+        run: swift test
