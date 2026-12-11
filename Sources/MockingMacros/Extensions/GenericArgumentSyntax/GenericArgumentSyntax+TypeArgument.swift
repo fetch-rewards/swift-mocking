@@ -18,28 +18,21 @@ extension GenericArgumentSyntax {
     /// it as an expression.
     var typeArgument: TypeSyntax {
         get {
-#if canImport(SwiftSyntax601)
-            // The `expr` case is SPI in swift-syntax 601, so cast instead of
-            // switching over `argument`.
             if let type = Syntax(self.argument).as(TypeSyntax.self) {
-                type
-            } else {
-                TypeSyntax(
-                    IdentifierTypeSyntax(
-                        name: .identifier(
-                            self.argument.trimmedDescription,
-                            leadingTrivia: self.argument.leadingTrivia,
-                            trailingTrivia: self.argument.trailingTrivia
-                        )
+                return type
+            }
+
+            return TypeSyntax(
+                IdentifierTypeSyntax(
+                    name: .identifier(
+                        self.argument.trimmedDescription,
+                        leadingTrivia: self.argument.leadingTrivia,
+                        trailingTrivia: self.argument.trailingTrivia
                     )
                 )
-            }
-#else
-            self.argument
-#endif
+            )
         }
         set {
-#if canImport(SwiftSyntax601)
             if
                 !Syntax(self.argument).is(TypeSyntax.self),
                 newValue.description == self.typeArgument.description
@@ -47,10 +40,13 @@ extension GenericArgumentSyntax {
                 return
             }
 
-            self.argument = .type(newValue)
-#else
-            self.argument = newValue
-#endif
+            // `argument` is a `TypeSyntax` before swift-syntax 601 and a
+            // type-or-expression enum after it. Both initialize from a syntax
+            // node, which avoids `#if canImport(SwiftSyntax601)`: swift-syntax
+            // 601.0.0 doesn't link that marker module into SwiftSyntax.
+            if let newArgument = type(of: self.argument).init(newValue) {
+                self.argument = newArgument
+            }
         }
     }
 }
